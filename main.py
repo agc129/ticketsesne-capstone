@@ -98,6 +98,9 @@ CATALOG = {
     "Tablet": 18999,
     "Bicycle": 6999,
 }
+ITEM_IDS = {item: f"ITEM-{number:02d}" for number, item in enumerate(CATALOG, 1)}
+# Kept out of what the model reads: it never needs them to answer, so they are not sent to Groq.
+NOT_FOR_MODEL = ("customer_id", "item_id", "address", "pincode")
 
 
 def days_since(iso_date):
@@ -174,11 +177,8 @@ def get_order(order_id):
     if order is None:
         return {"error": "order not found"}
     delivered = order["delivery_date"]
-    return {
-        **copy.deepcopy(order),
-        "order_id": order_id,
-        "days_since_delivery": days_since(delivered) if delivered else None,
-    }
+    known = {field: value for field, value in copy.deepcopy(order).items() if field not in NOT_FOR_MODEL}
+    return {**known, "order_id": order_id, "days_since_delivery": days_since(delivered) if delivered else None}
 
 
 def track_shipment(order_id):
@@ -482,10 +482,12 @@ def place_order(item, quantity, address, pincode):
         order_id = f"KRT-{random.randint(100000, 999999)}"
     eta = date.fromisoformat(TODAY) + timedelta(days=6)  # the policy promises 3-6 days
     DB[order_id] = {
+        "customer_id": None,
         "customer": None,
         "city": None,
         "address": address,
         "pincode": pincode,
+        "item_id": ITEM_IDS[item],
         "item": item,
         "quantity": quantity,
         "amount_inr": CATALOG[item] * quantity,
@@ -594,6 +596,11 @@ def make_app(call=llm):
             error=error,
         )
         return TicketOut(request_id=request_id, intent=intent, action=action, reply=reply, needs_human=needs_human)
+
+    @app.get("/orders")
+    def list_orders():
+        """Every order as it stands now, for the page. Mock records: add a login before using real customers."""
+        return [{"order_id": order_id, **order} for order_id, order in list(DB.items())]
 
     return app
 
