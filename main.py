@@ -597,6 +597,11 @@ def make_app(call=llm):
         )
         return TicketOut(request_id=request_id, intent=intent, action=action, reply=reply, needs_human=needs_human)
 
+    @app.get("/orders")
+    def list_orders():
+        """Every order as it stands now, for the page. Mock records: add a login before using real customers."""
+        return [{"order_id": order_id, **order} for order_id, order in list(DB.items())]
+
     return app
 
 
