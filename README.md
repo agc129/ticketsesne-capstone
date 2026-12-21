@@ -54,7 +54,6 @@ a person. The notebook keeps its answers in `.cache`, so a second run costs noth
 | Route | What it does |
 |---|---|
 | `POST /tickets` | Takes `{"ticket_id": "T-1", "text": "Where is my order KRT-747592?"}` and returns the intent, action, reply and whether a person is needed |
-| `GET /orders` | Every order as it stands now |
 | `GET /healthz` | `{"status": "ok"}` |
 
 There is no login: the orders are mock data. Orders placed, cancelled or refunded in the app are kept in memory, so a

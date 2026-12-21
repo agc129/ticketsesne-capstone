@@ -11,7 +11,6 @@ backgroundColor = "#FBFAF6"
 secondaryBackgroundColor = "#F0EDE4"
 textColor = "#1E2A28"
 borderColor = "#DDD8CB"
-dataframeHeaderBackgroundColor = "#F0EDE4"
 font = "Figtree:https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap"
 headingFont = "Bricolage Grotesque:https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&display=swap"
 headingFontSizes = ["1.9rem", "1.3rem", "1.1rem"]
